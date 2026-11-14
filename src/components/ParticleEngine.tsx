@@ -44,6 +44,14 @@ export const ParticleEngine: React.FC<ParticleEngineProps> = ({ children, pool }
       active.current.add(particle);
       particle.attach(node);
       particle.init();
+
+      // A reused element may not be in the DOM: its `Particles` component may have been unmounted
+      // and replaced by another (such as when a game screen is left and returned to), or it may be
+      // a pool element created before any `Particles` component was listening. Hand it to the
+      // current `Particles` component, as for a new element.
+      if (!node.isConnected) {
+        fireEvent('create', node);
+      }
     } else {
       const node = document.createElement('div');
       active.current.add(particle);

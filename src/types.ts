@@ -80,6 +80,8 @@ export type CollisionTag = 'solid' | 'platform' | string;
 
 export type PhysicsUpdateFunction = (body: Matter.Body) => void;
 
+export type PhysicsCompositeUpdateFunction = (composite: Matter.Composite) => void;
+
 export type PhysicsEventType = 'collision';
 
 export type PhysicsEvent = Matter.IEventCollision<Engine>;

@@ -1,10 +1,10 @@
-import { useRef } from 'react';
+import { createRef, useRef } from 'react';
 import { describe, expect, it } from 'vitest';
-import { renderHook } from '@testing-library/react';
+import { render, renderHook } from '@testing-library/react';
 import { useParticles } from '../hooks';
 import { advanceFrames, nextFrame } from '../test';
 import { Engine } from './Engine';
-import { ParticleEngine, ParticleEngineProps } from './ParticleEngine';
+import { ParticleContextProps, ParticleEngine, ParticleEngineProps } from './ParticleEngine';
 import { Particles } from './Particles';
 import { BaseParticle } from '../utils';
 
@@ -127,6 +127,40 @@ describe('ParticleEngine', () => {
         particles.attach(new Particle());
         expect(container.current?.children.length).toBe(1);
       });
+    });
+  });
+
+  describe('when the `Particles` component is replaced by another', () => {
+    it('moves reused nodes into the new `Particles` component', () => {
+      let particles: ParticleContextProps | null = null;
+      const Capture = () => {
+        particles = useParticles();
+        return null;
+      };
+
+      const first = createRef<HTMLDivElement>();
+      const second = createRef<HTMLDivElement>();
+      const Subject = ({ mount }: { mount: 'first' | 'second' }) => (
+        <Engine>
+          <ParticleEngine>
+            {mount === 'first' ? <Particles key="first" ref={first} /> : <Particles key="second" ref={second} />}
+            <Capture />
+          </ParticleEngine>
+        </Engine>
+      );
+
+      const { rerender } = render(<Subject mount="first" />);
+      nextFrame();
+      particles!.attach(new Particle());
+      expect(first.current?.children.length).toBe(1);
+
+      advanceFrames(6); // enough time for the particle to die.
+      rerender(<Subject mount="second" />);
+
+      const particle = new Particle();
+      particles!.attach(particle);
+      expect(second.current?.children.length).toBe(1);
+      expect(particle.node.isConnected).toBe(true);
     });
   });
 

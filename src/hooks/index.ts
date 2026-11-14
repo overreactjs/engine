@@ -28,7 +28,7 @@ export { useOffsetPosition } from './useOffsetPosition';
 export { useOrientation } from './useOrientation';
 export { useOverlap } from './useOverlap';
 export { useParticles } from './useParticles';
-export { usePhysicsBody, useBoxPhysics, useCirclePhysics, useSyncPositions } from './usePhysics';
+export { usePhysicsBody, useBoxPhysics, useCirclePhysics, usePolygonPhysics, createPolygonBody, createCircleBody, createConstraint, createComposite, useCompositePhysics, useSyncPositions, useSyncAngle } from './usePhysics';
 export { usePhysicsEngine, usePhysicsCollision } from './usePhysicsEngine';
 export { usePlatformMovement } from './usePlatformMovement';
 export { usePointer } from './usePointer';

@@ -5,6 +5,12 @@
 - Added `useCalculatedProperty` hook, for properties that can only be calculated at read time.
 - Added `useRenderProperty` hook, for the common use-case of rendering to the DOM when a prop changes.
 - Updated `FrameRate` to show the current particle count if available.
+- Added `usePolygonPhysics` hook and `createPolygonBody` function, for physics bodies made from one or more convex polygons.
+- Added `useSyncAngle` hook, to keep an angle property in sync with a physics body's angle.
+- Added `setPosition`, `setAngle`, `setAngularVelocity` and `setStatic` functions to the physics engine.
+- Added `useCompositePhysics` hook, and `createCircleBody`, `createConstraint` and `createComposite` functions, for groups of bodies joined by constraints, such as soft bodies.
+- Added an optional `fixedStep` prop to `Physics`, to move the physics forwards in steps of the same length, which keeps constraints stable.
+- Fixed a bug in `ParticleEngine` where reused particle elements stayed in a `Particles` component that had been unmounted, so particles were invisible after it was replaced by another.
 
 ## 2.1.0
 
