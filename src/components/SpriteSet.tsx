@@ -1,10 +1,11 @@
 import React, { useRef, useCallback, useMemo, MutableRefObject } from "react";
-import { useProperty, useRenderProperty } from "../hooks";
-import { Prop } from "../types";
+import { useProperty, useRender } from "../hooks";
+import { Prop, Property } from "../types";
 
 type AnimationConfig = {
   element: MutableRefObject<HTMLOrSVGElement | null>;
   reset: () => void;
+  visible?: Property<boolean>;
 }
 
 type SpriteSetProps = {
@@ -17,28 +18,39 @@ type SpriteSetProps = {
  * ---------
  * 
  * Wrap a set of bitmap or vector sprites, ensuring that only one is ever shown at once, based on
- * the current animation.
+ * the current animation. A sprite that isn't visible stays hidden, even when it's the current one.
  */
 export const SpriteSet: React.FC<SpriteSetProps> = (props) => {
   const animation = useProperty(props.animation);
   const animations = useRef<Map<string, AnimationConfig>>(new Map());
+  const previous = useRef<string | null>(null);
   
-  const register = useCallback((name: string, element: MutableRefObject<HTMLOrSVGElement | null>, reset: () => void) => {
-    animations.current.set(name, { element, reset });
+  const register = useCallback((name: string, element: MutableRefObject<HTMLOrSVGElement | null>, reset: () => void, visible?: Property<boolean>) => {
+    animations.current.set(name, { element, reset, visible });
     return () => animations.current.delete(name);
   }, []);
 
   const context = useMemo(() => ({ register }), [register]);
 
-  useRenderProperty(animation, (animation) => {
-    for (const [id, { element, reset }] of animations.current) {
-      const elem = element.current as HTMLElement;
+  // Sprites also show and hide themselves when their visibility changes, without knowing which one is
+  // current. They render before the sprite set does, so whatever is decided here is what's shown.
+  useRender(() => {
+    const configs = [...animations.current.values()];
 
-      if (elem.style.display === 'none' && id === animation) {
-        reset();
+    if (animation.invalidated || configs.some(({ visible }) => visible?.invalidated)) {
+      for (const [id, { element, reset, visible }] of animations.current) {
+        const elem = element.current as HTMLElement;
+        const isCurrent = id === animation.current;
+
+        if (isCurrent && id !== previous.current) {
+          reset();
+        }
+
+        elem.style.display = isCurrent && visible?.current !== false ? 'block' : 'none';
       }
 
-      elem.style.display = id === animation ? 'block' : 'none';
+      previous.current = animation.current;
+      animation.invalidated = false;
     }
   });
   
@@ -50,7 +62,7 @@ export const SpriteSet: React.FC<SpriteSetProps> = (props) => {
 };
 
 type SpriteSetContextProps = {
-  register: (animation: string, element: MutableRefObject<HTMLOrSVGElement | null>, reset: () => void) => () => void;
+  register: (animation: string, element: MutableRefObject<HTMLOrSVGElement | null>, reset: () => void, visible?: Property<boolean>) => () => void;
 }
 
 export const SpriteSetContext = React.createContext<SpriteSetContextProps>({

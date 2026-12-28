@@ -34,7 +34,7 @@ export const BitmapSprite: React.FC<BitmapSpriteProps> = ({ sprite, ...props }) 
 
   useSpriteSet(props.name, element.ref, () => {
     frameIndex.current = 0;
-  });
+  }, visible);
 
   useUpdate((delta) => {
     frameTime.current += delta;
