@@ -1,5 +1,9 @@
 # Change log
 
+## 2.2.1
+
+- Fixed a bug in `SpriteSet` where the current sprite was always shown, even when its `visible` prop was false.
+
 ## 2.2.0
 
 - Added `useCalculatedProperty` hook, for properties that can only be calculated at read time.
